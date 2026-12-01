@@ -4,6 +4,8 @@
 
 Berbeda dari sekadar *system prompt* biasa, skill ini membekali agent dengan **13 berkas referensi kaidah bahasa & pedoman**, **6 skrip otomasi Python/Bash**, serta **aset grafis** untuk memvalidasi isi, mengecek DOI/daftar pustaka, memanipulasi XML `.docx` secara aman, hingga mengaudit hasil ekspor PDF halaman demi halaman.
 
+> **Langsung lompat ke:** [Cara Install](#-cara-install) · [Before & After](#-before--after-contoh-nyata) · [Cara Pakai & Tes](#-cara-pakai--tes-setelah-install) · [Struktur Direktori](#-struktur-direktori)
+
 ---
 
 ## Kenapa Pakai `dwi-menulis`?
@@ -15,6 +17,82 @@ Berbeda dari sekadar *system prompt* biasa, skill ini membekali agent dengan **1
 | **Integritas Referensi** | Rentan mengarang DOI, tahun, atau menyisipkan fakta tambahan yang tidak ada di naskah. | Wajib verifikasi ganda via `scripts/openalex.py` (OpenAlex/Crossref) + Web Search. Data kurang ditandai `[PERLU DATA: …]`. |
 | **Edit File `.docx`** | Sering membuat file baru dari nol atau menimpa `p.text` sehingga logo/gambar dan *section break* hilang. | **Direct modification** via `scripts/docx_helpers.py` — merevisi teks tanpa merusak gambar, rumus OMML, atau margin. |
 | **Format & Paginasi** | Nomor halaman sering kacau (cover ikut bernomor, halaman kosong terselip, tabel terpotong). | Mendukung mode **Authentic Student** maupun **Dokumen Formal** (Romawi/Arab per section) + audit PDF via `scripts/qa_audit.sh`. |
+
+---
+
+## Cara Install
+
+Pilih salah satu cara di bawah sesuai sistem operasi dan AI agent yang kamu gunakan.
+
+### Opsi 1 — Cara Tercepat via CLI (`npx skills`)
+
+Jika sudah terpasang Node.js, cukup jalankan:
+
+```bash
+npx skills add dwidarmawanjpg/dwi-menulis
+```
+
+Ikuti pilihan di layar untuk memasangnya ke agent yang kamu pakai (Antigravity, Claude Code, Cursor, Codex, OpenCode, dll.).
+
+### Opsi 2 — Manual via `git clone` (Disarankan untuk Kontributor)
+
+#### Linux / macOS
+
+```bash
+# Untuk Antigravity
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git ~/.gemini/config/skills/dwi-menulis
+
+# Untuk Claude Code
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git ~/.claude/skills/dwi-menulis
+
+# Untuk agent standar ~/.agents/skills/ (Codex, OpenCode, dll.)
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git ~/.agents/skills/dwi-menulis
+```
+
+#### Windows (PowerShell)
+
+```powershell
+# Untuk Antigravity
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git "$env:USERPROFILE\.gemini\config\skills\dwi-menulis"
+
+# Untuk Claude Code
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git "$env:USERPROFILE\.claude\skills\dwi-menulis"
+
+# Untuk agent standar .agents\skills\
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git "$env:USERPROFILE\.agents\skills\dwi-menulis"
+```
+
+#### Pasang Khusus di Satu Folder Proyek Saja
+
+Jika hanya ingin dipakai di satu folder tugas/skripsi tertentu, clone ke dalam proyek tersebut:
+
+```bash
+git clone https://github.com/dwidarmawanjpg/dwi-menulis.git .agents/skills/dwi-menulis
+```
+
+### Opsi 3 — Tanpa Git (Download ZIP)
+
+1. Klik tombol **Code** → **Download ZIP** di halaman repo ini.
+2. Ekstrak folder hasil download, lalu ubah namanya menjadi `dwi-menulis` (pastikan file `SKILL.md` ada langsung di dalam folder `dwi-menulis/`).
+3. Pindahkan folder `dwi-menulis` ke direktori skills agent milikmu (misalnya `~/.gemini/config/skills/dwi-menulis` atau `~/.agents/skills/dwi-menulis`).
+
+> **Catatan:** Pengguna **tidak perlu** memiliki file PDF pedoman asli Undiksha—seluruh intisari aturannya sudah tersimpan di `references/pedoman-undiksha-2016.md`.
+
+---
+
+## Cara Pakai & Tes Setelah Install
+
+1. **Restart / buka sesi baru** di AI agent kamu agar daftar skill dimuat ulang.
+2. **Tes dengan prompt sederhana**, misalnya:
+   - *"Gunakan skill `dwi-menulis` untuk menyunting paragraf ini agar bebas pola AI dan sesuai EYD V."*
+   - *"Rapikan format file `tugas.docx` ini sesuai mode Authentic Student di `dwi-menulis`."*
+   - *"Cek daftar pustaka di `makalah.docx` memakai `dwi-menulis`."*
+3. **Update ke versi terbaru** (jika install via `git clone`):
+
+```bash
+cd ~/.gemini/config/skills/dwi-menulis   # sesuaikan dengan lokasi install kamu
+git pull
+```
 
 ---
 
@@ -30,8 +108,6 @@ Berbeda dari sekadar *system prompt* biasa, skill ini membekali agent dengan **1
 
 *Apa yang diperbaiki:* Pembuka klise (*"Di era digital ini..."*), kata mubazir (*"berbagai macam"*), konstruksi *"di mana"*, dan kalimat tanpa subjek (*"dalam penelitian ini membahas..."*) dibuang—tanpa mengarang angka baru (angka `15 menit` dipertahankan dari naskah asli).
 
----
-
 ### 2. Bagian Metode & Hasil (Padat & Taat EYD V)
 
 > **Before:**
@@ -41,8 +117,6 @@ Berbeda dari sekadar *system prompt* biasa, skill ini membekali agent dengan **1
 > *"Tegangan keluaran diukur dengan osiloskop sebanyak tiga kali pada suhu 25 °C."*
 
 *Apa yang diperbaiki:* Dari 32 kata menjadi 12 kata tanpa kehilangan satu pun informasi. Bentuk pasif `diukur` dipertahankan karena lazim pada bab Metode, dan penulisan satuan disesuaikan dengan EYD V (`25 °C`).
-
----
 
 ### 3. Kejujuran Data pada Simpulan
 
@@ -98,28 +172,6 @@ dwi-menulis/
     ├── run_python.sh                 # Auto-bootstrap venv (python-docx & Pillow)
     └── scan_pedoman.py               # Ekstrak aturan format dari PDF pedoman
 ```
-
----
-
-## Cara Pasang
-
-### 1. Via `git clone` (Disarankan untuk kontributor)
-
-```bash
-# Untuk Antigravity
-git clone <URL_REPO> ~/.gemini/config/skills/dwi-menulis
-
-# Atau untuk agent yang membaca ~/.agents/skills/ (Claude Code, Codex, dll.)
-git clone <URL_REPO> ~/.agents/skills/dwi-menulis
-```
-
-### 2. Via `npx skills` (Jika sudah di-publish ke GitHub)
-
-```bash
-npx skills add <username>/dwi-menulis
-```
-
-> **Catatan:** Pengguna **tidak perlu** memiliki file PDF pedoman asli Undiksha—seluruh intisari aturannya sudah tersimpan di `references/pedoman-undiksha-2016.md`.
 
 ---
 
