@@ -1,41 +1,160 @@
-# dwi-menulis
+# `dwi-menulis` — Academic Writing, Anti-AI & `.docx` Formatting Skill
 
-Skill untuk AI coding/writing agent dalam menyusun, menyunting, dan memformat dokumen akademik (`.docx` & PDF) berbahasa Indonesia maupun Inggris agar rapi, sesuai EYD V, bebas ciri tulisan AI, dan lolos audit tipografi serta paginasi.
+**`dwi-menulis`** adalah *Agent Skill* (kompatibel dengan standar [Agent Skills](https://agentskills.io)) yang dirancang untuk mengubah AI coding/writing agent menjadi asisten penulisan dan pemformatan dokumen akademik yang **rapi, taat EYD V, bebas klise tulisan AI, jujur terhadap rujukan, dan siap cetak dalam format `.docx` maupun PDF**.
+
+Berbeda dari sekadar *system prompt* biasa, skill ini membekali agent dengan **13 berkas referensi kaidah bahasa & pedoman**, **6 skrip otomasi Python/Bash**, serta **aset grafis** untuk memvalidasi isi, mengecek DOI/daftar pustaka, memanipulasi XML `.docx` secara aman, hingga mengaudit hasil ekspor PDF halaman demi halaman.
+
+---
+
+## Kenapa Pakai `dwi-menulis`?
+
+| Aspek | Tanpa Skill (AI Standar) | Dengan `dwi-menulis` |
+| :--- | :--- | :--- |
+| **Gaya Bahasa** | Penuh klise (*"Di era digital ini..."*, *"memainkan peran krusial"*), boros kata, banyak *em-dash* (`—`). | Langsung ke inti, mengalir, bebas pola AI (*Indonesia & Inggris*), tanpa mengubah argumen asli penulis. |
+| **Kaidah EYD V & KBBI** | Sering campur aduk bentuk tidak baku (*analisa*, *resiko*, *merubah*) dan salah format angka/satuan. | Dicek otomatis oleh `scripts/periksa.py` (desimal koma, satuan berspasi `25 °C`, kata baku, kalimat efektif). |
+| **Integritas Referensi** | Rentan mengarang DOI, tahun, atau menyisipkan fakta tambahan yang tidak ada di naskah. | Wajib verifikasi ganda via `scripts/openalex.py` (OpenAlex/Crossref) + Web Search. Data kurang ditandai `[PERLU DATA: …]`. |
+| **Edit File `.docx`** | Sering membuat file baru dari nol atau menimpa `p.text` sehingga logo/gambar dan *section break* hilang. | **Direct modification** via `scripts/docx_helpers.py` — merevisi teks tanpa merusak gambar, rumus OMML, atau margin. |
+| **Format & Paginasi** | Nomor halaman sering kacau (cover ikut bernomor, halaman kosong terselip, tabel terpotong). | Mendukung mode **Authentic Student** maupun **Dokumen Formal** (Romawi/Arab per section) + audit PDF via `scripts/qa_audit.sh`. |
+
+---
+
+## Before & After (Contoh Nyata)
+
+### 1. Penulisan Pendahuluan (Anti-AI & Kalimat Efektif)
+
+> **Before (Kaku / Khas AI):**
+> *"Di era digital ini, tidak dapat dipungkiri bahwa teknologi Internet of Things memainkan peran yang sangat penting dalam berbagai macam bidang kehidupan. Hal ini menunjukkan bahwa diperlukan adanya suatu sistem di mana data hasil uji emisi kendaraan, yang saat ini masih dicatat manual dan memakan waktu sekitar 15 menit per kendaraan, dapat dipantau secara real-time. Oleh karena itu, dalam penelitian ini membahas perancangan sistem pemantauan uji emisi."*
+
+> **After (`dwi-menulis`):**
+> *"Hasil uji emisi kendaraan masih dicatat manual dan memakan waktu sekitar 15 menit per kendaraan. Penelitian ini merancang sistem berbasis *Internet of Things* (IoT) untuk memantau hasil uji emisi secara langsung (*real-time*)."*
+
+*Apa yang diperbaiki:* Pembuka klise (*"Di era digital ini..."*), kata mubazir (*"berbagai macam"*), konstruksi *"di mana"*, dan kalimat tanpa subjek (*"dalam penelitian ini membahas..."*) dibuang—tanpa mengarang angka baru (angka `15 menit` dipertahankan dari naskah asli).
+
+---
+
+### 2. Bagian Metode & Hasil (Padat & Taat EYD V)
+
+> **Before:**
+> *"Telah dilakukan pengukuran terhadap tegangan keluaran oleh peneliti dengan menggunakan osiloskop, yang mana pengukuran tersebut dilakukan sebanyak 3 kali pengulangan di mana setiap pengulangan dilakukan pada suhu 25 derajat Celcius."*
+
+> **After (`dwi-menulis`):**
+> *"Tegangan keluaran diukur dengan osiloskop sebanyak tiga kali pada suhu 25 °C."*
+
+*Apa yang diperbaiki:* Dari 32 kata menjadi 12 kata tanpa kehilangan satu pun informasi. Bentuk pasif `diukur` dipertahankan karena lazim pada bab Metode, dan penulisan satuan disesuaikan dengan EYD V (`25 °C`).
+
+---
+
+### 3. Kejujuran Data pada Simpulan
+
+> **Before:**
+> *"Dengan demikian dapat disimpulkan bahwa secara keseluruhan sistem yang dirancang telah berhasil berjalan dengan baik pada 48 dari 50 uji dan dapat menjadi salah satu solusi yang inovatif. Adapun 2 kegagalan terjadi pada saat sinyal seluler lemah."*
+
+> **After (`dwi-menulis`):**
+> *"Sistem bekerja sesuai rancangan pada 48 dari 50 uji. Dua kegagalan terjadi saat sinyal seluler lemah. [PERLU DATA: rencana penanganan sinyal lemah, bila ingin dijadikan saran]"*
+
+*Apa yang diperbaiki:* Klaim normatif (*"solusi yang inovatif"*) dihapus, dan celah data ditandai secara eksplisit alih-alih diisi asumsi buatan AI.
+
+---
 
 ## Fitur Utama
 
-- **Dua Mode Format Dokumen:**
-  - *Authentic Student* (tugas mingguan, esai singkat, LKM tanpa template khusus)
-  - *Dokumen Formal* (proposal, makalah, laporan, skripsi/tesis) lengkap dengan aturan margin, penomoran halaman Romawi/Arab per section, serta fallback pedoman Undiksha 2016 (`references/pedoman-undiksha-2016.md`).
-- **Audit Bahasa & Anti-AI (`scripts/periksa.py`):** Pemeriksaan kaidah EYD V, kata baku KBBI, singkatan, kalimat efektif, dan deteksi pola kalimat AI (Indonesia & Inggris).
-- **Verifikasi Sitasi (`scripts/openalex.py`):** Pencocokan metadata jurnal/artikel via OpenAlex/Crossref serta format rujukan APA/IEEE.
-- **Manipulasi `.docx` Aman (`scripts/docx_helpers.py`):** Helper `python-docx` untuk modifikasi langsung tanpa merusak gambar atau *section break*.
-- **Ekstraktor Pedoman Kampus (`scripts/scan_pedoman.py`):** Mengekstrak ringkasan aturan format dari PDF pedoman kampus lain.
-- **QA Audit PDF (`scripts/qa_audit.sh`):** Audit halaman kosong, kepadatan teks, konsistensi font, placeholder belum terisi, dan karakter em-dash.
+1. **Dua Mode Format Dokumen:**
+   - **Mode A — Authentic Student (*"Seadanya"*):** Untuk tugas mingguan, analisis kasus, esai singkat, atau LKM. Kertas A4, margin 2.5 cm, Times New Roman 12 pt, spasi 1.15, rata kiri-kanan, identitas polos tanpa tabel lebar atau dekorasi berlebihan.
+   - **Mode B — Dokumen Formal:** Untuk proposal, makalah, laporan PKL/magang, hingga skripsi/tesis. Lengkap dengan aturan section break, penomoran halaman terpisah (Cover disembunyikan → Halaman awal Romawi kecil `i, ii, iii` → BAB I angka Arab `1, 2, 3`), tata letak cover, serta referensi bawaan **Pedoman Undiksha 2016** (`references/pedoman-undiksha-2016.md`).
+2. **Audit Bahasa & Pola AI (`scripts/periksa.py`):** Mendeteksi kata tidak baku, kesalahan EYD V, singkatan, dan pola kalimat AI dalam bahasa Indonesia maupun Inggris.
+3. **Verifikasi Sitasi (`scripts/openalex.py`):** Mengecek keaslian metadata artikel/DOI ke OpenAlex/Crossref dan memformat sitasi APA/IEEE.
+4. **Ekstraktor Pedoman Kampus (`scripts/scan_pedoman.py`):** Punya file PDF pedoman penulisan kampus/prodi sendiri? Ekstrak ringkasan aturannya langsung agar bisa dipakai agent.
+5. **QA Visual & Tipografi PDF (`scripts/qa_audit.sh`):** Mengecek jumlah halaman, konsistensi font (`pdffonts`), kepadatan kata per halaman, mendeteksi halaman kosong (*blank page defect*), placeholder `[PERLU DATA: …]`, dan sisa karakter `—`.
+
+---
+
+## Struktur Direktori
+
+```text
+dwi-menulis/
+├── SKILL.md                          # Instruksi utama & alur kerja agent
+├── README.md                         # Dokumentasi repositori ini
+├── assets/
+│   └── logo_undiksha.png             # Aset logo untuk cover formal Undiksha
+├── references/                       # Rujukan kaidah (dimuat sesuai kebutuhan)
+│   ├── bagian-naskah.md              # Struktur bab & panduan isi per bagian
+│   ├── contoh-sebelum-sesudah.md     # Contoh suntingan lintas bidang ilmu
+│   ├── ejaan-eyd-v.md                # Angka, desimal, satuan, tanda baca EYD V
+│   ├── istilah.md                    # Aturan serapan, padanan, & cetak miring
+│   ├── kalimat-efektif.md            # Pola perbaikan subjek hilang & pleonasme
+│   ├── kata-baku.md                  # Daftar kata baku KBBI
+│   ├── pedoman-undiksha-2016.md      # Ringkasan Pedoman Karya Ilmiah Undiksha
+│   ├── pertahankan.md                # Hal yang tidak boleh dikoreksi berlebihan
+│   ├── pola-ai-inggris.md            # Pola anti-AI berbahasa Inggris
+│   ├── pola-ai.md                    # Pola anti-AI berbahasa Indonesia
+│   ├── singkatan.md                  # Kaidah singkatan & akronim
+│   ├── sitasi-dan-etika.md           # Aturan sitasi, parafrase, & integritas
+│   └── typography-pagination-qa.md   # Panduan XML .docx, margin, & QA halaman
+└── scripts/                          # Alat bantu eksekusi & validasi
+    ├── docx_helpers.py               # Helper aman untuk python-docx
+    ├── openalex.py                   # Cek referensi & format APA/IEEE
+    ├── periksa.py                    # Linter EYD V, KBBI, & pola AI
+    ├── qa_audit.sh                   # Audit menyeluruh hasil ekspor PDF
+    ├── run_python.sh                 # Auto-bootstrap venv (python-docx & Pillow)
+    └── scan_pedoman.py               # Ekstrak aturan format dari PDF pedoman
+```
+
+---
 
 ## Cara Pasang
 
-Clone repositori ini ke direktori skills agent yang kamu gunakan, misalnya:
+### 1. Via `git clone` (Disarankan untuk kontributor)
 
 ```bash
-# Antigravity
+# Untuk Antigravity
 git clone <URL_REPO> ~/.gemini/config/skills/dwi-menulis
 
-# Atau di direktori agent lain (mis. ~/.agents/skills/dwi-menulis)
+# Atau untuk agent yang membaca ~/.agents/skills/ (Claude Code, Codex, dll.)
+git clone <URL_REPO> ~/.agents/skills/dwi-menulis
 ```
 
-> Catatan: Pengguna **tidak perlu** memiliki file PDF pedoman asli Undiksha karena ringkasan aturannya sudah diekstrak ke `references/pedoman-undiksha-2016.md`.
+### 2. Via `npx skills` (Jika sudah di-publish ke GitHub)
 
-## Dependensi
+```bash
+npx skills add <username>/dwi-menulis
+```
 
-- **Python 3** (untuk semua skrip di `scripts/`): Jalankan lewat `bash scripts/run_python.sh <script.py>` agar otomatis membuat virtualenv lokal (`~/.cache/dwi-menulis-venv`) dan memasang `python-docx` serta `Pillow`.
-- **Opsional (untuk `scripts/qa_audit.sh`):**
-  - `wordcraft-cli` (konversi `.docx` ke PDF dengan pembaruan field/TOC)
+> **Catatan:** Pengguna **tidak perlu** memiliki file PDF pedoman asli Undiksha—seluruh intisari aturannya sudah tersimpan di `references/pedoman-undiksha-2016.md`.
+
+---
+
+## Cara Pakai Skrip Secara Mandiri
+
+Selain dipanggil otomatis oleh AI agent, semua skrip di `scripts/` juga bisa dijalankan langsung dari terminal:
+
+```bash
+# 1. Cek kaidah EYD V, kata baku, & pola AI pada naskah (.docx / .md / .txt)
+bash scripts/run_python.sh scripts/periksa.py naskah.docx
+
+# 2. Verifikasi DOI & buat sitasi format APA / IEEE
+bash scripts/run_python.sh scripts/openalex.py rujukan 10.1109/5.771073 --gaya ieee
+
+# 3. Ekstrak ringkasan aturan dari PDF pedoman kampus lain
+bash scripts/run_python.sh scripts/scan_pedoman.py pedoman_kampus.pdf
+
+# 4. Audit menyeluruh hasil .docx -> PDF
+bash scripts/qa_audit.sh naskah.docx
+```
+
+### Dependensi
+
+- **Wajib untuk skrip Python:** Python 3. Saat dijalankan lewat `scripts/run_python.sh`, skrip akan otomatis membuat *virtualenv* di `~/.cache/dwi-menulis-venv` serta memasang `python-docx` dan `Pillow`.
+- **Opsional (khusus `scripts/qa_audit.sh`):**
+  - `wordcraft-cli` (konversi `.docx` ke PDF dengan pembaruan *field*/TOC)
   - `poppler-utils` (`pdfinfo`, `pdffonts`, `pdftotext`)
 
-## Cara Berkontribusi
+---
 
-Pull Request dan Issue sangat terbuka, misalnya untuk:
-- Menambah aturan kata baku, singkatan, atau pola anti-AI di `references/` dan `scripts/periksa.py`
-- Menambahkan ringkasan pedoman penulisan kampus/prodi lain (gunakan `scripts/scan_pedoman.py <pedoman.pdf>`)
-- Memperbaiki helper `python-docx` atau aturan QA di `scripts/`
+## Berkontribusi
+
+Teman-teman sangat dipersilakan untuk ikut mengembangkan skill ini lewat **Issues** maupun **Pull Request**, misalnya:
+
+- Menambah daftar kata baku, singkatan, atau pola kalimat AI baru di `references/` dan `scripts/periksa.py`.
+- Menambahkan ringkasan pedoman penulisan kampus/prodi lain (bisa diawali dengan menjalankan `scripts/scan_pedoman.py <pedoman.pdf>` lalu dirapikan ke `references/pedoman-<kampus>.md`).
+- Menyempurnakan helper `python-docx` atau aturan audit di `scripts/qa_audit.sh`.
+- Menambahkan contoh *before–after* dari bidang keilmuan lain di `references/contoh-sebelum-sesudah.md`.
