@@ -203,7 +203,7 @@ def periksa(teks):
                 hasil.append((baris(m), i, lab, c, sar(c) if callable(sar) else sar))
     for m in POLA_KB.finditer(t):
         hasil.append((baris(m), "KB-01", "K", m.group(0), "baku: " + KATA_BAKU[m.group(0).lower()]))
-    hasil += kalimat_panjang(teks, t) + singkatan(t)
+    hasil += kalimat_panjang(teks, t) + singkatan(t) + kurung_berlebih(t)
     return sorted(hasil)
 
 
@@ -286,6 +286,50 @@ def singkatan(t):
                if any(map(menjelaskan, posisi[1:])) else
                "belum dijelaskan: tulis kepanjangan (SINGKATAN) pada kemunculan pertama, kecuali sudah di bagian sebelumnya")
         hasil.append((baris(posisi[0]), "SG-04", "G", w, ket))
+    return hasil
+
+
+_KURUNG_SITASI = re.compile(r"\b(?:19|20)\d{2}[a-z]?\b")
+_KURUNG_STAT = re.compile(r"^(?:[pntrFMz]|SD|SE|CI|OR|HR|RR|df|α|χ²?)\s*[<>=≤≥±]\s*\S|^\d+(?:[.,]\d+)?\s*%?$")
+_KURUNG_RUJUK = re.compile(r"^(?:lihat\s+)?(?:tabel|gambar|bagan|grafik|lampiran|bab|pasal|ayat|persamaan|rumus|bagian|fig\.?|table|eq\.?)\b", I)
+_KURUNG_SINGKAT = re.compile(r"^[A-Za-z0-9][A-Za-z0-9./-]{0,14}$")
+
+
+def _kurung_sah(isi):
+    s = " ".join(isi.split()).strip()
+    if not s or len(s) <= 3:
+        return True
+    if _KURUNG_SITASI.search(s) or _KURUNG_STAT.search(s) or _KURUNG_RUJUK.search(s):
+        return True
+    if _KURUNG_SINGKAT.fullmatch(s) and sum(c.isupper() or c.isdigit() for c in s) >= 2:
+        return True
+    return False
+
+
+def kurung_berlebih(t):
+    """AI-20: deteksi tanda kurung penjelas/elaborasi berlebih di luar sitasi, singkatan, dan statistik."""
+    hasil = []
+    pos = 0
+    for blok in BATAS_BLOK.split(t):
+        mulai = pos
+        pos += len(blok) + 1
+        if not blok.strip():
+            continue
+        temuan = []
+        for m in re.finditer(r"\(([^()\n]+)\)", blok):
+            isi = m.group(1)
+            if not _kurung_sah(isi):
+                temuan.append((m, " ".join(isi.split())))
+        for idx, (m, isi) in enumerate(temuan):
+            kata = len(isi.split())
+            if kata >= 6:
+                b = t.count("\n", 0, mulai + m.start()) + 1
+                hasil.append((b, "AI-20", "AI", f"({isi})",
+                              "kurung penjelas panjang; lebur ke kalimat atau pecah jadi dua kalimat"))
+            elif idx >= 1:
+                b = t.count("\n", 0, mulai + m.start()) + 1
+                hasil.append((b, "AI-20", "AI", f"({isi})",
+                              "kurung penjelas berlebih dalam satu paragraf (maks. 1 non-sitasi); lebur ke kalimat"))
     return hasil
 
 
@@ -418,6 +462,8 @@ def tes():
         "Perkembangan IPTEK pesat.": "SG-05",
         "Usaha Mikro, Kecil, dan Menengah (UMKM) tumbuh.": "SG-06",
         "Catu daya 3.3V dipakai.": "EJ-08",
+        "Sistem berjalan cepat (di bawah dua detik) sehingga nyaman dipakai (terutama saat jam sibuk).": "AI-20",
+        "Aplikasi mendukung berbagai perangkat (seperti laptop, ponsel pintar, dan tablet harian).": "AI-20",
     }
     benar = [
         "Hasil pengujian menunjukkan bahwa galat turun.",

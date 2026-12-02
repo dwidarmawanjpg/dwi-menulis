@@ -263,9 +263,17 @@ def enable_do_not_expand_shift_return(doc) -> None:
 
 
 MARGIN_PRESETS_CM = {
-    "standard": (2.5, 2.5, 2.5, 2.5),       # top, bottom, left, right (tugas umum / jurnal)
-    "skripsi-4433": (4.0, 3.0, 4.0, 3.0),   # standar skripsi/tesis jilid Indonesia (Atas 4, Bawah 3, Kiri 4, Kanan 3)
-    "skripsi-3343": (3.0, 3.0, 4.0, 3.0),   # variasi UI / IPB / Telkom (Atas 3, Bawah 3, Kiri 4, Kanan 3)
+    "standard": (2.5, 2.5, 2.5, 2.5),       # top, bottom, left, right (tugas umum / makalah)
+    "skripsi-4433": (4.0, 3.0, 4.0, 3.0),   # standar skripsi/tesis jilid nasional (4-4-3-3)
+    "skripsi-3343": (3.0, 3.0, 4.0, 3.0),   # Undiksha / UI / IPB / Telkom (Atas 3, Bawah 3, Kiri 4, Kanan 3)
+    "ui-skripsi": (3.0, 3.0, 4.0, 3.0),     # Universitas Indonesia
+    "ipb-ppki": (3.0, 3.0, 4.0, 3.0),       # Institut Pertanian Bogor (PPKI)
+    "itb-ta": (4.0, 3.0, 4.0, 3.0),         # Institut Teknologi Bandung
+    "ugm-skripsi": (4.0, 3.0, 4.0, 3.0),    # Universitas Gadjah Mada
+    "unpad-skripsi": (4.0, 3.0, 4.0, 3.0),  # Universitas Padjadjaran
+    "ub-skripsi": (4.0, 3.0, 4.0, 3.0),     # Universitas Brawijaya
+    "its-skripsi": (3.0, 2.5, 3.0, 2.0),    # Institut Teknologi Sepuluh Nopember
+    "jurnal-standar": (3.0, 3.0, 3.0, 3.0), # Artikel jurnal nasional (3-3-3-3)
 }
 
 

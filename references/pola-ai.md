@@ -171,3 +171,10 @@ butuh fakta yang belum ada, contoh memakai penanda `[PERLU DATA: …]` atau `[PE
 - **Masalahnya:** naskah ilmiah Indonesia menyampaikan argumen dalam paragraf. Butir cocok untuk
   prosedur, kriteria inklusi, atau rumusan masalah, tidak untuk pembahasan.
 - **Sesudah:** ubah butir menjadi paragraf dengan kalimat topik dan penghubung yang perlu saja.
+
+### AI-20 · Tanda kurung penjelas dan elaborasi berlebih (AI)
+
+- **Waspadai:** dua atau lebih tanda kurung non-sitasi dalam satu kalimat/paragraf; kurung panjang berisi penjelasan sampingan, rincian contoh, atau pengganti *em-dash* (`—`).
+- **Masalahnya:** model bahasa sering menyelipkan catatan samping, contoh, atau terjemahan di dalam `(...)` sehingga kalimat terasa tersendat dan berbau mesin. Tanda kurung dalam karya ilmiah seharusnya hanya dipakai untuk sitasi `(Sunarto, 2010)`, singkatan pertama kali `(UMKM)`, notasi statistik/rujukan objek `(p < 0,05)`, `(Tabel 1)`, atau istilah asing pertama kali bila benar-benar diperlukan.
+- **Sebelum:** Sistem berjalan cepat (rata-rata di bawah 2 detik) pada berbagai perangkat (laptop, ponsel, dan tablet) sehingga mendukung aktivitas belanja daring (*online shopping*) secara optimal.
+- **Sesudah:** Sistem merespons rata-rata di bawah dua detik pada perangkat laptop, ponsel, dan tablet sehingga mendukung aktivitas belanja daring.

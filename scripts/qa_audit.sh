@@ -78,6 +78,22 @@ em_dashes = text.count("—")
 if em_dashes:
     print(f"[WARN] Ditemukan {em_dashes} karakter em-dash (—) di teks PDF; ganti dengan koma/titik/kalimat langsung.")
 
+# Statistik tulisan & kepadatan tanda kurung non-sitasi
+total_words = len(text.split())
+sentences = [s.strip() for s in re.split(r"[.!?]+(?:\s+|$)", text) if len(s.split()) >= 3]
+avg_wps = (sum(len(s.split()) for s in sentences) / len(sentences)) if sentences else 0.0
+non_cit_parens = [
+    m.group(1).strip()
+    for m in re.finditer(r"\(([^()\n]{4,})\)", text)
+    if not re.search(r"\b(?:19|20)\d{2}[a-z]?\b", m.group(1))
+    and not re.match(r"^(?:[pntrFMz]|SD|SE|CI|OR)\s*[<>=≤≥±]|^(?:lihat\s+)?(?:tabel|gambar|bagan|grafik|lampiran|bab|pasal|rumus)\b", m.group(1).strip(), re.I)
+    and not (re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9./-]{0,14}", m.group(1).strip()) and sum(c.isupper() or c.isdigit() for c in m.group(1)) >= 2)
+]
+parens_per_500 = (len(non_cit_parens) * 500 / total_words) if total_words else 0.0
+print(f"\n[INFO] Statistik teks: {total_words} kata, rata-rata {avg_wps:.1f} kata/kalimat, {len(non_cit_parens)} kurung non-sitasi ({parens_per_500:.1f} per 500 kata).")
+if parens_per_500 > 4.0 and len(non_cit_parens) >= 3:
+    print(f"[WARN] Kepadatan kurung non-sitasi tinggi ({len(non_cit_parens)} buah); periksa temuan AI-20 dan lebur kurung penjelas ke kalimat.")
+
 # Cek keberadaan gambar & OMML equation di DOCX
 if docx_path.suffix.lower() == ".docx" and docx_path.is_file():
     with zipfile.ZipFile(docx_path, "r") as z:
